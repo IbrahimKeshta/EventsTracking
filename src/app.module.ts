@@ -23,7 +23,7 @@ import { TransfersModule } from './transfers/transfers.module';
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {
-        path: join(__dirname, 'i18n'),
+        path: join(__dirname, '..', 'i18n'),
         watch: process.env.NODE_ENV !== 'production',
       },
       resolvers: [AcceptLanguageResolver],

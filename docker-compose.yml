@@ -1,22 +1,31 @@
+networks:
+  events-tracking:
+    driver: bridge
+
 services:
   postgres:
     image: postgres:16-alpine
+    networks:
+      - events-tracking
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: events
+      POSTGRES_DB: events-tracking
     ports:
-      - "5432:5432"
+      # Host 5432 is often taken by a local Postgres; map a different host port.
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d events"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d events-tracking"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   app:
     build: .
+    networks:
+      - events-tracking
     ports:
       - "3000:3000"
     environment:
@@ -24,7 +33,7 @@ services:
       DB_PORT: "5432"
       DB_USER: postgres
       DB_PASSWORD: postgres
-      DB_NAME: events
+      DB_NAME: events-tracking
       PORT: "3000"
       NODE_ENV: production
     depends_on:

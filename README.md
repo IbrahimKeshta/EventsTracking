@@ -29,9 +29,18 @@ cp .env.example .env
 
 ## Run locally
 
+Have Postgres listening on `DB_HOST` / `DB_PORT` with the user and password from `.env`. For example, `docker compose up -d postgres` starts the compose service and creates the `events-tracking` database defined by `POSTGRES_DB` in [docker-compose.yml](docker-compose.yml). From the host machine, that service is reachable on **port `5433`** (see the `ports` mapping in compose), not `5432`.
+
+If Postgres is already running (for example a local install) but the database named in `DB_NAME` does not exist yet, create it once before `pnpm migration:run`. Names with hyphens must stay double-quoted in SQL:
+
+```bash
+PGPASSWORD=postgres psql -h localhost -p 5432 -U postgres -d postgres -c 'CREATE DATABASE "events-tracking";'
+```
+
+Change `PGPASSWORD`, host, port, user, and the database name so they match your `.env` (`DB_NAME`).
+
 ```bash
 pnpm install
-# ensure Postgres is up and DB exists
 pnpm migration:run
 pnpm start:dev
 ```
@@ -64,7 +73,9 @@ Integration tests use an **in-memory** `TransferEventsRepository` (no Postgres).
 docker compose up --build
 ```
 
-Runs migrations then the API (`Dockerfile` `CMD`). Postgres is exposed on `5432`.
+Runs migrations then the API (`Dockerfile` `CMD`). Postgres is published on the host as **`localhost:5433`** → container `5432` (see [docker-compose.yml](docker-compose.yml)); containers still talk to `postgres:5432` on the internal network.
+
+If **`docker ps`** shows **`Created`** and never **Up**, check the output of `docker compose up` for errors. The usual cause is **host port already in use** (for example another database on `5433`); change the left side of the `postgres` `ports` mapping in compose. If the app logs show **`getaddrinfo ENOTFOUND postgres`**, start the full stack with `docker compose up --build` (not `docker run` the app image alone) and ensure the `postgres` container is running.
 
 Run tests inside the image (overrides the default `CMD`):
 

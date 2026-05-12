@@ -13,4 +13,4 @@ RUN pnpm run build
 
 ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["sh", "-c", "pnpm exec typeorm migration:run -d dist/database/data-source.js && node dist/main.js"]
+CMD ["sh", "-c", "pnpm exec typeorm migration:run -d dist/src/database/data-source.js && node dist/src/main.js"]
