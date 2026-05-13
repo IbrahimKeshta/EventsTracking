@@ -13,7 +13,7 @@
 | **Tech (validation stack)** | `class-validator`, `class-transformer`, global `ValidationPipe` in `main.ts` (`whitelist`, `transform`; optionally `forbidNonWhitelisted`). Nested batch via `@ValidateNested({ each: true })` + `@Type(() => TransferEventDto)`. |
 | **Tech (testing)** | **Vitest** (Vite-based runner): `vitest` + `vite`/`vite-node`, **`@swc-node` or `unplugin-swc`** (or Vitest’s native `pool: 'forks'` with `ts` transpile) so Nest/TypeORM/decorators work reliably. **`@nestjs/testing`** for module bootstrapping; **`supertest`** (or `light-my-request`) for HTTP-level tests. Scripts: **`pnpm test`** → `vitest run`, **`pnpm test:watch`**. CI/Docker: same single command as PDF contract. |
 | **Summary** | `GET /stations/{station_id}/summary` → `{ station_id, total_approved_amount, events_count }`. `total_approved_amount` sums **approved only**. |
-| **Summary semantics (your choices)** | Default: `events_count` = count of **all stored** events for that station. Optional query flag (name TBD, e.g. `count=approved_only`) so `events_count` reflects **approved-only** when requested — document in README and OpenAPI. |
+| **Summary semantics (your choices)** | Default: `events_count` = count of **all stored** events for that station. Query `events_count_scope=approved` so `events_count` reflects **approved-only** — documented in README and Swagger. |
 | **Persistence** | Swappable store behind a **port/interface**; implementation uses **Postgres** via **TypeORM** (`@nestjs/typeorm`, `pg`): **entity** + **migrations** only (`synchronize: false` outside local dev if you allow it briefly — document). Unique constraint on `event_id` (design “as if persisted” per spec). |
 | **Caching** | **In-memory** cache (e.g. Nest `CacheModule` with in-memory store, or a thin wrapper) for summary reads; must stay consistent with writes (invalidate or update keys on successful inserts per affected `station_id`). |
 | **Observability (extra)** | **Logging service:** injectable wrapper (e.g. around Nest **`Logger`**) with consistent **context** (`requestId` / correlation id, module name). **Not noisy:** respect log level from env; avoid dumping full event payloads at `info` (PDF: basic logging). **Error handling:** global **`ExceptionFilter`** (catch `HttpException` + unknown errors) for **stable JSON error shape** (status, message/code, optional `requestId`); log stack traces only for **5xx**. Pair with a global **`Interceptor`** for **request lifecycle** logging (method, path, duration) and attaching correlation id to the request — errors still flow through the **filter** (Nest executes filters after thrown exceptions; interceptors handle success path and can use `catchError` from RxJS for logging failures without replacing the filter). Document the split in README. |
@@ -116,7 +116,7 @@ flowchart LR
 
 ## 3. Phased delivery (skeleton → modules, test, push each phase)
 
-Work in a new repo under [`/home/keshta/Desktop/EventsTracking`](/home/keshta/Desktop/EventsTracking) (currently empty). After each phase: run tests locally, commit with a clear message, **push** to GitHub.
+Work in this repo under [`/home/keshta/Desktop/EventsTracking`](/home/keshta/Desktop/EventsTracking). After each phase: run tests locally, commit with a clear message, **push** to GitHub. (Phases 0–6 are implemented in the tree; keep this table when extending scope.)
 
 | Phase | Goal | Push checkpoint |
 |-------|------|-----------------|
@@ -126,7 +126,7 @@ Work in a new repo under [`/home/keshta/Desktop/EventsTracking`](/home/keshta/De
 | **3** | `POST /transfers`: **class-validator** DTOs (nested `events`), **fail-fast** via `ValidationPipe`, transactional batch upsert (`ON CONFLICT DO NOTHING`), unit/integration tests (batch counts, validation 400 + no writes, concurrency) | “Ingest API” |
 | **4** | `GET /stations/:id/summary`: approved sum, `events_count` default all + query flag for approved-only count; in-memory cache + invalidation on writes; tests (summary, duplicate/out-of-order via DB) | “Summary + cache” |
 | **5** | OpenAPI (e.g. `@nestjs/swagger` served at `/api` or static `openapi.yaml`) or Postman export; README: idempotency/concurrency/**fail-fast vs partial accept (prod preference)** / tradeoffs, curl examples, `make run` / `make test` | “Docs + polish” |
-| **6** | **i18n**: `nestjs-i18n`, `en` + second locale, wire validation and HTTP errors to keys, document language selection in README, test locale switching on at least one error path | “i18n” |
+| **6** | **i18n**: `nestjs-i18n`, `en` plus additional locales (e.g. `fr`, `ar`), wire validation and HTTP errors to keys, document language selection in README, test locale switching on at least one error path | “i18n” |
 
 ---
 

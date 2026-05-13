@@ -60,6 +60,7 @@ EventsTracking/
       transfers.module.ts
       transfers.controller.ts
       transfers.service.ts
+      transfers.service.spec.ts
       dto/
         create-transfers.dto.ts
     stations/

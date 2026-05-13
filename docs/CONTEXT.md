@@ -9,7 +9,8 @@ Update this file when you finish a phase or before pushing.
 | **Branch** | _(set when you branch)_ |
 | **App URL (local)** | http://localhost:3000 |
 | **Swagger / OpenAPI UI** | http://localhost:3000/api |
-| **Postgres (docker)** | `localhost:5432`, db `events`, user `postgres` / `postgres` |
+| **Postgres (Docker compose)** | Host `localhost:5433` → container `5432`; db `events-tracking`; user `postgres` / `postgres` ([docker-compose.yml](../docker-compose.yml)) |
+| **Postgres (.env.example defaults)** | `localhost:5432`, db `events` — adjust `DB_PORT` / `DB_NAME` to match your install (README documents creating `"events-tracking"` when mirroring compose) |
 
 ## Environment
 
