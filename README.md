@@ -11,7 +11,7 @@ Take-home service: idempotent ingestion of station transfer events (`POST /trans
 - **Validation:** **class-validator** / **class-transformer**, global `ValidationPipe` (fail-fast batches)
 - **Tests:** **Vitest** (Vite-powered), **supertest** for HTTP integration
 - **Caching:** **@nestjs/cache-manager** in-memory store for summary reads (invalidated on ingest)
-- **i18n:** **nestjs-i18n** (`en`, `fr`), `Accept-Language` resolver
+- **i18n:** **nestjs-i18n** (`en`, `fr`, `ar`), `Accept-Language` resolver
 - **API docs:** **Swagger** UI at `/api`
 - **Observability:** injectable **LoggingService**, global **exception filter**, **logging interceptor**, `x-request-id` middleware
 
@@ -115,6 +115,7 @@ curl -s 'http://localhost:3000/stations/S1/summary?events_count_scope=approved'
 
 ```bash
 curl -s -H 'Accept-Language: fr' http://localhost:3000/health
+curl -s -H 'Accept-Language: ar' http://localhost:3000/health
 ```
 
 ## Design notes

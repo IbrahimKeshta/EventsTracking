@@ -70,6 +70,8 @@ EventsTracking/
       health.module.ts
       health.controller.ts
     i18n/
+      ar/
+        errors.json
       en/
         errors.json
       fr/

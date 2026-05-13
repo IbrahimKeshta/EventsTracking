@@ -5,7 +5,7 @@ import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { IntegrationAppModule } from './integration-app.module';
 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-argument -- supertest + Nest app typing */
 
 describe('HTTP API (integration, in-memory)', () => {
   let app: INestApplication;
